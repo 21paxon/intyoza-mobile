@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
+import Constants from 'expo-constants';
 import { Body, Caption, Heading } from '@/components/Text';
 import { colors, spacing } from '@/constants/theme';
 import { chatApi } from '@/api/endpoints';
@@ -28,6 +28,8 @@ const starterQuestions = [
   'Quiz: myth or fact?',
 ];
 
+const isExpoGo = Boolean(Constants.expoGoConfig);
+
 export default function AskScreen() {
   const [draft, setDraft] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -35,26 +37,42 @@ export default function AskScreen() {
   const [listening, setListening] = useState(false);
   const voiceDraftBase = useRef('');
   const threadRef = useRef<ScrollViewInstance>(null);
+  const speechModuleRef = useRef<typeof import('expo-speech-recognition').ExpoSpeechRecognitionModule | null>(null);
+  const speechListenersRef = useRef<Array<{ remove: () => void }>>([]);
 
-  useSpeechRecognitionEvent('start', () => setListening(true));
-  useSpeechRecognitionEvent('end', () => setListening(false));
-  useSpeechRecognitionEvent('result', (event) => {
-    const transcript = event.results[0]?.transcript?.trim();
-    if (!transcript) return;
-    const existingText = voiceDraftBase.current;
-    setDraft(existingText ? `${existingText} ${transcript}` : transcript);
-  });
-  useSpeechRecognitionEvent('error', (event) => {
-    setListening(false);
-    if (event.error === 'aborted') return;
+  useEffect(() => () => {
+    speechListenersRef.current.forEach((subscription) => subscription.remove());
+  }, []);
 
-    const message = event.error === 'no-speech' || event.error === 'speech-timeout'
-      ? 'We didn’t hear any speech. Tap the microphone and try again.'
-      : event.error === 'not-allowed'
-        ? 'Allow microphone and speech recognition access in your device settings to use voice input.'
-        : 'Voice input is unavailable right now. Check your device’s speech recognition settings and try again.';
-    Alert.alert('Voice input unavailable', message);
-  });
+  const loadSpeechRecognitionModule = async () => {
+    if (speechModuleRef.current) return speechModuleRef.current;
+
+    const { ExpoSpeechRecognitionModule } = await import('expo-speech-recognition');
+    speechModuleRef.current = ExpoSpeechRecognitionModule;
+    speechListenersRef.current = [
+      ExpoSpeechRecognitionModule.addListener('start', () => setListening(true)),
+      ExpoSpeechRecognitionModule.addListener('end', () => setListening(false)),
+      ExpoSpeechRecognitionModule.addListener('result', (event) => {
+        const transcript = event.results[0]?.transcript?.trim();
+        if (!transcript) return;
+        const existingText = voiceDraftBase.current;
+        setDraft(existingText ? `${existingText} ${transcript}` : transcript);
+      }),
+      ExpoSpeechRecognitionModule.addListener('error', (event) => {
+        setListening(false);
+        if (event.error === 'aborted') return;
+
+        const message = event.error === 'no-speech' || event.error === 'speech-timeout'
+          ? 'We didn’t hear any speech. Tap the microphone and try again.'
+          : event.error === 'not-allowed'
+            ? 'Allow microphone and speech recognition access in your device settings to use voice input.'
+            : 'Voice input is unavailable right now. Check your device’s speech recognition settings and try again.';
+        Alert.alert('Voice input unavailable', message);
+      }),
+    ];
+
+    return ExpoSpeechRecognitionModule;
+  };
 
   const sendMessage = async (value: string) => {
     const message = value.trim();
@@ -88,26 +106,35 @@ export default function AskScreen() {
   const sendDraft = () => sendMessage(draft);
 
   const toggleVoiceInput = async () => {
+    if (isExpoGo) {
+      Alert.alert(
+        'Voice input unavailable',
+        'Expo Go does not include speech recognition. You can type questions here; voice input requires a development build.',
+      );
+      return;
+    }
+
     if (listening) {
-      ExpoSpeechRecognitionModule.stop();
+      speechModuleRef.current?.stop();
       return;
     }
     if (loading) return;
 
     try {
-      if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) {
+      const speechRecognition = await loadSpeechRecognitionModule();
+      if (!speechRecognition.isRecognitionAvailable()) {
         Alert.alert('Voice input unavailable', 'Speech recognition is not available on this device.');
         return;
       }
 
-      const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      const permission = await speechRecognition.requestPermissionsAsync();
       if (!permission.granted) {
         Alert.alert('Microphone access needed', 'Allow microphone and speech recognition access to dictate a question.');
         return;
       }
 
       voiceDraftBase.current = draft.trim();
-      ExpoSpeechRecognitionModule.start({ interimResults: true, continuous: false, maxAlternatives: 1 });
+      speechRecognition.start({ interimResults: true, continuous: false, maxAlternatives: 1 });
     } catch {
       setListening(false);
       Alert.alert('Voice input unavailable', 'Could not start speech recognition. Please try again.');
@@ -230,18 +257,20 @@ export default function AskScreen() {
                 returnKeyType="send"
                 onSubmitEditing={sendDraft}
               />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={listening ? 'Stop voice input' : 'Start voice input'}
-                disabled={loading}
-                onPress={toggleVoiceInput}
-                style={({ pressed }) => [
-                  styles.voiceButton,
-                  listening && styles.voiceButtonActive,
-                  pressed && styles.pressed,
-                ]}>
-                <Ionicons name={listening ? 'stop' : 'mic'} size={19} color={listening ? colors.white : colors.forest} />
-              </Pressable>
+              {!isExpoGo ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={listening ? 'Stop voice input' : 'Start voice input'}
+                  disabled={loading}
+                  onPress={toggleVoiceInput}
+                  style={({ pressed }) => [
+                    styles.voiceButton,
+                    listening && styles.voiceButtonActive,
+                    pressed && styles.pressed,
+                  ]}>
+                  <Ionicons name={listening ? 'stop' : 'mic'} size={19} color={listening ? colors.white : colors.forest} />
+                </Pressable>
+              ) : null}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Send message"
@@ -260,9 +289,17 @@ export default function AskScreen() {
               </Pressable>
             </View>
             <View style={styles.composerFooter}>
-              <Ionicons name={listening ? 'radio' : 'mic-outline'} size={12} color={listening ? colors.coral : colors.muted} />
+              <Ionicons
+                name={isExpoGo ? 'information-circle-outline' : listening ? 'radio' : 'mic-outline'}
+                size={12}
+                color={listening ? colors.coral : colors.muted}
+              />
               <Caption style={[styles.footerText, listening && styles.listeningText]}>
-                {listening ? 'Listening… tap the mic when you’re done' : 'Voice is transcribed by your device’s speech service'}
+                {isExpoGo
+                  ? 'Voice input requires a development build; type questions here'
+                  : listening
+                    ? 'Listening… tap the mic when you’re done'
+                    : 'Voice is transcribed by your device’s speech service'}
               </Caption>
             </View>
           </View>

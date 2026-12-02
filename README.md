@@ -21,6 +21,8 @@ Scan the QR code with Expo Go. To open an Android emulator from the Expo CLI, st
 npm run android
 ```
 
+The Ask screen's text chat works in Expo Go. Voice input uses a native speech-recognition module that Expo Go does not include, so voice input requires a development build.
+
 To produce and validate the Android JavaScript bundle:
 
 ```bash
