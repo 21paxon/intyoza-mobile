@@ -15,7 +15,7 @@ npm install
 npm run start
 ```
 
-Scan the QR code with Expo Go. To open an Android emulator from the Expo CLI, start an emulator first and run:
+The start scripts explicitly launch Expo Go. Scan the QR code with Expo Go on a physical device. To open an Android emulator from the Expo CLI, start an emulator first and run:
 
 ```bash
 npm run android
