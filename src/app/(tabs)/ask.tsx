@@ -38,7 +38,7 @@ export default function AskScreen() {
   const voiceDraftBase = useRef('');
   const threadRef = useRef<ScrollViewInstance>(null);
   const speechModuleRef = useRef<typeof import('expo-speech-recognition').ExpoSpeechRecognitionModule | null>(null);
-  const speechListenersRef = useRef<Array<{ remove: () => void }>>([]);
+  const speechListenersRef = useRef<{ remove: () => void }[]>([]);
 
   useEffect(() => () => {
     speechListenersRef.current.forEach((subscription) => subscription.remove());
