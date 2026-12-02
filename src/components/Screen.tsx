@@ -20,6 +20,17 @@ export function Surface({ children, style, ...props }: ViewProps) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
-  content: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
-  surface: { backgroundColor: colors.white, borderRadius: 20, padding: spacing.lg, borderWidth: 1, borderColor: colors.line },
+  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
+  surface: {
+    backgroundColor: colors.white,
+    borderRadius: 22,
+    padding: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    shadowColor: colors.ink,
+    shadowOpacity: 0.045,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 2,
+  },
 });

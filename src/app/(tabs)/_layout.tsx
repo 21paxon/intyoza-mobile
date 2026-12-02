@@ -13,7 +13,24 @@ const tabIcon = (name: React.ComponentProps<typeof Ionicons>['name']) => {
 
 export default function TabLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.forest, tabBarInactiveTintColor: colors.muted, tabBarStyle: { height: 68, paddingTop: 8, paddingBottom: 10, borderTopColor: colors.line, backgroundColor: colors.white }, tabBarLabelStyle: { fontSize: 11, fontWeight: '600' } }}>
+    <Tabs screenOptions={{
+      headerShown: false,
+      tabBarActiveTintColor: colors.forest,
+      tabBarInactiveTintColor: colors.muted,
+      tabBarStyle: {
+        height: 72,
+        paddingTop: 9,
+        paddingBottom: 10,
+        borderTopColor: colors.line,
+        backgroundColor: colors.white,
+        shadowColor: colors.ink,
+        shadowOpacity: 0.06,
+        shadowRadius: 12,
+        shadowOffset: { width: 0, height: -4 },
+        elevation: 10,
+      },
+      tabBarLabelStyle: { fontSize: 11, fontWeight: '700', letterSpacing: 0.1 },
+    }}>
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: tabIcon('home-outline') }} />
       <Tabs.Screen name="learn" options={{ title: 'Learn', tabBarIcon: tabIcon('book-outline') }} />
       <Tabs.Screen name="care" options={{ title: 'Find care', tabBarIcon: tabIcon('location-outline') }} />

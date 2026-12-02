@@ -15,7 +15,7 @@ export function Caption({ style, ...props }: TextProps) {
 }
 
 const styles = StyleSheet.create({
-  heading: { color: colors.ink, fontSize: 27, lineHeight: 33, fontWeight: '700', letterSpacing: -0.5 },
+  heading: { color: colors.ink, fontSize: 28, lineHeight: 35, fontWeight: '700', letterSpacing: -0.6 },
   body: { color: colors.ink, fontSize: 15, lineHeight: 23 },
   caption: { color: colors.muted, fontSize: 12, lineHeight: 17 },
 });

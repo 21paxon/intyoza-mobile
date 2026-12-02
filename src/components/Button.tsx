@@ -19,9 +19,21 @@ export function Button({ title, onPress, loading = false, disabled = false, seco
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 52, paddingHorizontal: spacing.lg, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.forest },
+  button: {
+    minHeight: 54,
+    paddingHorizontal: spacing.lg,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.forest,
+    shadowColor: colors.forest,
+    shadowOpacity: 0.16,
+    shadowRadius: 9,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
+  },
   secondary: { backgroundColor: colors.mint },
-  label: { color: colors.white, fontSize: 15, fontWeight: '700' },
+  label: { color: colors.white, fontSize: 15, fontWeight: '700', letterSpacing: 0.2 },
   secondaryLabel: { color: colors.forest },
   disabled: { opacity: 0.55 },
   pressed: { opacity: 0.8 },

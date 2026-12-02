@@ -22,7 +22,7 @@ export function Field({ label, error, ...props }: Props) {
 const styles = StyleSheet.create({
   group: { gap: 7 },
   label: { color: colors.ink, fontSize: 13, fontWeight: '600' },
-  input: { minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: spacing.md, color: colors.ink, fontSize: 15 },
+  input: { minHeight: 52, borderRadius: 15, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: spacing.md, color: colors.ink, fontSize: 15 },
   inputError: { borderColor: colors.danger },
   error: { color: colors.danger, fontSize: 12 },
 });
