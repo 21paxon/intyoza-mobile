@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Surface } from '@/components/Screen';
@@ -51,9 +51,7 @@ export default function HomeScreen() {
           <Body style={styles.heroCopy}>
             Explore trusted learning, find youth-friendly care, or ask a private question.
           </Body>
-          <Link href="/(tabs)/learn" asChild>
-            <Button title="Explore learning" onPress={() => {}} secondary />
-          </Link>
+          <Button title="Explore learning" onPress={() => router.push('/(tabs)/learn')} secondary />
         </View>
       </Surface>
 
@@ -157,25 +155,24 @@ function Feature({
   wide?: boolean;
 }) {
   return (
-    <Link href={href} asChild>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${title}. ${detail}`}
-        style={({ pressed }) => [styles.feature, wide && styles.featureWide, pressed && styles.featurePressed]}>
-        <View style={styles.featureTop}>
-          <View style={[styles.featureIcon, { backgroundColor: tone }]}>
-            <Ionicons name={icon} size={20} color={colors.forest} />
-          </View>
-          <View style={styles.featureArrow}>
-            <Ionicons name="arrow-forward" size={15} color={colors.fern} />
-          </View>
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={`${title}. ${detail}`}
+      onPress={() => router.push(href)}
+      style={({ pressed }) => [styles.feature, wide && styles.featureWide, pressed && styles.featurePressed]}>
+      <View style={styles.featureTop}>
+        <View style={[styles.featureIcon, { backgroundColor: tone }]}>
+          <Ionicons name={icon} size={20} color={colors.forest} />
         </View>
-        <View style={styles.featureCopy}>
-          <Body style={styles.featureTitle}>{title}</Body>
-          <Caption>{detail}</Caption>
+        <View style={styles.featureArrow}>
+          <Ionicons name="arrow-forward" size={15} color={colors.fern} />
         </View>
-      </Pressable>
-    </Link>
+      </View>
+      <View style={styles.featureCopy}>
+        <Body style={styles.featureTitle}>{title}</Body>
+        <Caption>{detail}</Caption>
+      </View>
+    </Pressable>
   );
 }
 
@@ -198,8 +195,8 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm },
   sectionTitle: { fontSize: 20, lineHeight: 26 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  feature: { width: '48%', minHeight: 148, flexGrow: 1, flexBasis: '46%', justifyContent: 'space-between', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 20, padding: spacing.md },
-  featureWide: { width: '100%', flexBasis: '100%', minHeight: 116 },
+  feature: { width: '48%', maxWidth: 400, height: 148, flexGrow: 1, flexBasis: '46%', justifyContent: 'space-between', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 20, padding: spacing.md },
+  featureWide: { width: '100%', maxWidth: 820, height: 116, flexBasis: '100%' },
   featurePressed: { opacity: 0.82, transform: [{ scale: 0.985 }] },
   featureTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   featureIcon: { height: 42, width: 42, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
